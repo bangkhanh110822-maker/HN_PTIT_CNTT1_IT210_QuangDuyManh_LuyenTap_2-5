@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/header :: head">
+    <title>Employee List</title>
+</head>
+<body>
+<div th:replace="fragments/header :: navbar"></div>
+<div th:replace="fragments/header :: containerStart"></div>
+<div class="row">
+    <div class="col-12">
+        <h2>Employees</h2>
+
+        <form class="form-inline mb-3" method="get" action="/employees">
+            <input type="text" name="keyword" th:value="${keyword}" class="form-control mr-2" placeholder="Search by name" />
+            <input type="hidden" name="sortField" th:value="${sortField}" />
+            <input type="hidden" name="sortDir" th:value="${sortDir}" />
+            <button class="btn btn-primary mr-2" type="submit">Search</button>
+            <a class="btn btn-secondary" href="/employees">Reset</a>
+        </form>
+
+        <table class="table table-bordered">
+            <thead>
+            <tr>
+                <th><a th:href="@{/employees(page=0,sortField='id',sortDir=${reverseSortDir},keyword=${keyword})}">ID</a></th>
+                <th><a th:href="@{/employees(page=0,sortField='name',sortDir=${reverseSortDir},keyword=${keyword})}">Name</a></th>
+                <th>Avatar</th>
+                <th><a th:href="@{/employees(page=0,sortField='age',sortDir=${reverseSortDir},keyword=${keyword})}">Age</a></th>
+                <th>Department</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="emp : ${employeesPage.content}">
+                <td th:text="${emp.id}"></td>
+                <td th:text="${emp.name}"></td>
+                <td>
+                    <img th:if="${emp.avatar != null}" th:src="${emp.avatar}" style="width:60px;height:60px;object-fit:cover" />
+                    <span th:if="${emp.avatar == null}">-</span>
+                </td>
+                <td th:text="${emp.age}"></td>
+                <td th:text="${emp.department != null ? emp.department.name : '-'}"></td>
+                <td th:text="${emp.status ? 'Active' : 'Inactive'}"></td>
+                <td>
+                    <a th:href="@{'/employees/' + ${emp.id} + '/edit'}" class="btn btn-sm btn-primary">Edit</a>
+                    <form th:action="@{'/employees/' + ${emp.id} + '/delete'}" method="post" style="display:inline">
+                        <button class="btn btn-sm btn-danger" type="submit" onclick="return confirm('Delete?')">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+
+        <div>
+            <nav aria-label="Page navigation">
+                <ul class="pagination">
+                    <li class="page-item" th:classappend="${currentPage == 0}? 'disabled'">
+                        <a class="page-link" th:href="@{/employees(page=${currentPage-1},sortField=${sortField},sortDir=${sortDir},keyword=${keyword})}">Previous</a>
+                    </li>
+                    <li class="page-item" th:each="i : ${#numbers.sequence(0, totalPages-1)}" th:classappend="${i == currentPage}? 'active'">
+                        <a class="page-link" th:text="${i+1}"
+                           th:href="@{/employees(page=${i},sortField=${sortField},sortDir=${sortDir},keyword=${keyword})}"></a>
+                    </li>
+                    <li class="page-item" th:classappend="${currentPage >= totalPages-1}? 'disabled'">
+                        <a class="page-link" th:href="@{/employees(page=${currentPage+1},sortField=${sortField},sortDir=${sortDir},keyword=${keyword})}">Next</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+
+        <div th:if="${employeesPage.content.size() == 0}">
+            <div class="alert alert-info">Không tìm thấy nhân viên nào</div>
+        </div>
+
+    </div>
+</div>
+
+<div th:replace="fragments/footer :: footer"></div>
+</body>
+</html>
+
